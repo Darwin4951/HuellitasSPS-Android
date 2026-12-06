@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Huellitas SPS</string>
+
+    <!-- Catálogo -->
+    <string name="catalogo_title">Mascotas en adopción</string>
+    <string name="hint_buscar">Buscar por nombre o raza…</string>
+    <string name="filtro_especie">Especie</string>
+    <string name="filtro_tamano">Tamaño</string>
+    <string name="filtro_estado">Estado</string>
+    <string name="opcion_todas">Todas las especies</string>
+    <string name="opcion_todos_tamanos">Todos los tamaños</string>
+    <string name="opcion_estado_predeterminado">Disponibles (predeterminado)</string>
+    <string name="opcion_todos_estados">Todos los estados</string>
+    <string name="tooltip_agregar">Agregar mascota</string>
+    <string name="cargando">Cargando…</string>
+    <string name="lista_vacia">No se encontraron mascotas con estos filtros.</string>
+    <string name="error_conexion">No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</string>
+    <string name="error_400">La solicitud no es válida.</string>
+    <string name="error_404">No se encontró el recurso solicitado.</string>
+    <string name="error_413">El archivo es demasiado grande.</string>
+    <string name="error_415">El tipo de archivo no es compatible.</string>
+    <string name="error_generico">Ocurrió un error. Inténtalo de nuevo.</string>
+    <string name="reintentar">Reintentar</string>
+
+    <string-array name="tamanes">
+        <item>@string/opcion_todos_tamanos</item>
+        <item>Pequeño</item>
+        <item>Mediano</item>
+        <item>Grande</item>
+    </string-array>
+
+    <string-array name="estados">
+        <item>@string/opcion_estado_predeterminado</item>
+        <item>@string/opcion_todos_estados</item>
+        <item>Disponible</item>
+        <item>Reservada</item>
+        <item>Adoptada</item>
+    </string-array>
+
+    <!-- Ficha -->
+    <string name="detalle_title">Ficha de la mascota</string>
+    <string name="etiqueta_historia">Historia</string>
+    <string name="texto_datos">Especie: %1$s\nRaza: %2$s\nEdad: %3$s\nSexo: %4$s\nTamaño: %5$s\nEstado: %6$s</string>
+    <string name="vacunada_si">✔ Vacunada</string>
+    <string name="vacunada_no">✘ Sin vacunar</string>
+    <string name="esterilizada_si">✔ Esterilizada</string>
+    <string name="esterilizada_no">✘ Sin esterilizar</string>
+    <string name="btn_escuchar">Escuchar ficha</string>
+    <string name="btn_pausar">Pausar</string>
+    <string name="btn_continuar">Continuar</string>
+    <string name="btn_detener">Detener</string>
+    <string name="btn_reservar">Reservar</string>
+    <string name="btn_adoptada">Marcar como adoptada</string>
+    <string name="btn_editar">Editar</string>
+    <string name="btn_eliminar">Eliminar</string>
+    <string name="switch_lectura_auto">Leer ficha automáticamente al abrir</string>
+    <string name="confirmar_eliminar_titulo">Eliminar mascota</string>
+    <string name="confirmar_eliminar_mensaje">¿Seguro que deseas eliminar esta mascota? Esta acción no se puede deshacer.</string>
+    <string name="confirmar_si">Eliminar</string>
+    <string name="confirmar_no">Cancelar</string>
+    <string name="estado_actualizado">Estado actualizado</string>
+    <string name="mascota_eliminada">Mascota eliminada</string>
+    <string name="guardando">Guardando…</string>
+
+    <!-- Formulario -->
+    <string name="formulario_nuevo">Registrar mascota</string>
+    <string name="formulario_editar">Editar mascota</string>
+    <string name="campo_nombre">Nombre</string>
+    <string name="campo_especie">Especie</string>
+    <string name="campo_raza">Raza</string>
+    <string name="campo_edad">Edad (meses)</string>
+    <string name="campo_sexo">Sexo</string>
+    <string name="campo_tamano">Tamaño</string>
+    <string name="campo_vacunada">Vacunada</string>
+    <string name="campo_esterilizada">Esterilizada</string>
+    <string name="campo_historia">Historia</string>
+    <string name="btn_tomar_foto">Tomar foto</string>
+    <string name="btn_elegir_foto">Elegir foto</string>
+    <string name="btn_grabar_video">Grabar video</string>
+    <string name="btn_elegir_video">Elegir video</string>
+    <string name="preview_imagen">Vista previa de imagen</string>
+    <string name="preview_video">Vista previa de video</string>
+    <string name="btn_guardar">Guardar</string>
+    <string name="validacion_nombre">Escribe el nombre de la mascota.</string>
+    <string name="validacion_especie">Selecciona una especie.</string>
+    <string name="validacion_edad">Escribe una edad válida en meses.</string>
+    <string name="validacion_historia">Escribe una breve historia.</string>
+    <string name="permiso_camera_denegado">Se necesita permiso de cámara para usar esta función.</string>
+    <string name="archivo_preparando">Preparando archivo…</string>
+    <string name="archivo_listo">Archivo listo para subir</string>
+    <string name="progreso_subida">Subiendo archivo: %d%%</string>
+
+    <string-array name="sexos">
+        <item>Hembra</item>
+        <item>Macho</item>
+    </string-array>
+
+    <string-array name="tamanes_formulario">
+        <item>Pequeño</item>
+        <item>Mediano</item>
+        <item>Grande</item>
+    </string-array>
+
+    <!-- Texto a voz -->
+    <string name="voz_ficha">%1$s es %2$s %3$s %4$s de %5$s, tamaño %6$s, %7$s y %8$s.</string>
+    <string name="voz_articulo_hembra">una</string>
+    <string name="voz_articulo_macho">un</string>
+    <string name="voz_tipo_gata">gata</string>
+    <string name="voz_tipo_gato">gato</string>
+    <string name="voz_tipo_perra">perra</string>
+    <string name="voz_tipo_perro">perro</string>
+    <string name="voz_tipo_mascota">mascota</string>
+    <string name="voz_hembra">hembra</string>
+    <string name="voz_macho">macho</string>
+    <string name="voz_vacunada">vacunada</string>
+    <string name="voz_no_vacunada">sin vacunar</string>
+    <string name="voz_esterilizada">esterilizada</string>
+    <string name="voz_no_esterilizada">sin esterilizar</string>
+    <string name="voz_historia">Su historia: %1$s</string>
+    <string name="voz_no_disponible">La síntesis de voz no está disponible.</string>
+
+    <!-- Edades -->
+    <string name="edad_desconocida">Edad desconocida</string>
+    <string name="edad_combinada">%1$s y %2$s</string>
+    <plurals name="anios">
+        <item quantity="one">%d año</item>
+        <item quantity="other">%d años</item>
+    </plurals>
+    <plurals name="meses">
+        <item quantity="one">%d mes</item>
+        <item quantity="other">%d meses</item>
+    </plurals>
+</resources>
