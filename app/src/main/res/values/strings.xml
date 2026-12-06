@@ -18,6 +18,7 @@
     <string name="error_conexion">No se pudo conectar con el servidor. Revisa tu conexión e inténtalo de nuevo.</string>
     <string name="error_400">La solicitud no es válida.</string>
     <string name="error_404">No se encontró el recurso solicitado.</string>
+    <string name="error_409">Hay un conflicto con el estado actual del registro. Actualiza los datos e inténtalo de nuevo.</string>
     <string name="error_413">El archivo es demasiado grande.</string>
     <string name="error_415">El tipo de archivo no es compatible.</string>
     <string name="error_generico">Ocurrió un error. Inténtalo de nuevo.</string>

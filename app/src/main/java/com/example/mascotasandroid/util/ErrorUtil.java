@@ -26,6 +26,9 @@ public final class ErrorUtil {
                 case 404:
                     base = contexto.getString(R.string.error_404);
                     break;
+                case 409:
+                    base = contexto.getString(R.string.error_409);
+                    break;
                 case 413:
                     base = contexto.getString(R.string.error_413);
                     break;
