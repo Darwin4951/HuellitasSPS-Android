@@ -49,9 +49,8 @@ public class MascotaController {
         repositorio.cambiarEstado(id, estado, callback);
     }
 
-    public void subirImagen(int id, File archivo, ProgressCallback progreso,
-                            Callback<MascotaResponse> callback) {
-        repositorio.subirImagen(id, archivo, progreso, callback);
+    public void subirImagenBase64(int id, String imagenBase64, Callback<MascotaResponse> callback) {
+        repositorio.subirImagenBase64(id, imagenBase64, callback);
     }
 
     public void subirVideo(int id, File archivo, ProgressCallback progreso,

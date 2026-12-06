@@ -25,6 +25,7 @@ import com.example.mascotasandroid.model.Especie;
 import com.example.mascotasandroid.model.MascotaRequest;
 import com.example.mascotasandroid.model.MascotaResponse;
 import com.example.mascotasandroid.util.Archivos;
+import com.example.mascotasandroid.util.ImagenBase64;
 import com.example.mascotasandroid.util.Permisos;
 
 import java.io.File;
@@ -44,6 +45,8 @@ public class FormularioActivity extends AppCompatActivity {
 
     private File archivoFoto;
     private File archivoVideo;
+    private File fotoPendiente;
+    private File videoPendiente;
     private ExoPlayer reproductor;
     private Runnable accionCamaraPendiente;
 
@@ -66,29 +69,44 @@ public class FormularioActivity extends AppCompatActivity {
             getSupportActionBar().setDisplayHomeAsUpEnabled(true);
         }
 
-        mascotaId = getIntent().getIntExtra("mascotaId", 0);
+        mascotaId = savedInstanceState == null ? getIntent().getIntExtra("mascotaId", 0)
+                : savedInstanceState.getInt("mascotaId");
         binding.toolbar.setTitle(mascotaId == 0
                 ? R.string.formulario_nuevo : R.string.formulario_editar);
         controlador = new MascotaController(this);
 
         registrarResultados();
+        if (savedInstanceState != null) {
+            fotoPendiente = recuperarArchivo(savedInstanceState, "fotoPendiente");
+            videoPendiente = recuperarArchivo(savedInstanceState, "videoPendiente");
+            archivoFoto = recuperarArchivo(savedInstanceState, "archivoFoto");
+            archivoVideo = recuperarArchivo(savedInstanceState, "archivoVideo");
+            if (archivoFoto != null) {
+                mostrarFoto(archivoFoto);
+            }
+            if (archivoVideo != null) {
+                mostrarVideo(archivoVideo);
+            }
+        }
 
         binding.btnTomarFoto.setOnClickListener(v -> iniciarCamara(() -> {
             try {
-                archivoFoto = Archivos.crearTemporalImagen(this);
-                tomarFoto.launch(Archivos.uriParaArchivo(this, archivoFoto));
+                fotoPendiente = Archivos.crearTemporalImagen(this);
+                tomarFoto.launch(Archivos.uriParaArchivo(this, fotoPendiente));
             } catch (IOException error) {
                 Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
             }
         }));
 
         binding.btnElegirFoto.setOnClickListener(v ->
-                elegirFoto.launch(new PickVisualMediaRequest.Builder().build()));
+                elegirFoto.launch(new PickVisualMediaRequest.Builder()
+                        .setMediaType(ActivityResultContracts.PickVisualMedia.ImageOnly.INSTANCE)
+                        .build()));
 
         binding.btnGrabarVideo.setOnClickListener(v -> iniciarCamara(() -> {
             try {
-                archivoVideo = Archivos.crearTemporalVideo(this);
-                grabarVideo.launch(Archivos.uriParaArchivo(this, archivoVideo));
+                videoPendiente = Archivos.crearTemporalVideo(this);
+                grabarVideo.launch(Archivos.uriParaArchivo(this, videoPendiente));
             } catch (IOException error) {
                 Toast.makeText(this, error.getMessage(), Toast.LENGTH_LONG).show();
             }
@@ -103,13 +121,34 @@ public class FormularioActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onSaveInstanceState(Bundle estado) {
+        estado.putInt("mascotaId", mascotaId);
+        estado.putString("fotoPendiente", rutaDe(fotoPendiente));
+        estado.putString("videoPendiente", rutaDe(videoPendiente));
+        estado.putString("archivoFoto", rutaDe(archivoFoto));
+        estado.putString("archivoVideo", rutaDe(archivoVideo));
+        super.onSaveInstanceState(estado);
+    }
+
+    private static String rutaDe(File archivo) {
+        return archivo == null ? null : archivo.getAbsolutePath();
+    }
+
+    private static File recuperarArchivo(Bundle estado, String clave) {
+        String ruta = estado.getString(clave);
+        return ruta == null ? null : new File(ruta);
+    }
+
+    @Override
     protected void onDestroy() {
         if (reproductor != null) {
             reproductor.release();
             reproductor = null;
         }
         tareas.shutdownNow();
-        Archivos.limpiarTemporales(this);
+        if (isFinishing()) {
+            Archivos.limpiarTemporales(this);
+        }
         super.onDestroy();
     }
 
@@ -135,17 +174,18 @@ public class FormularioActivity extends AppCompatActivity {
                 });
 
         tomarFoto = registerForActivityResult(new ActivityResultContracts.TakePicture(), exito -> {
-            if (exito && archivoFoto != null) {
-                Glide.with(binding.previewImagen).load(archivoFoto)
-                        .placeholder(R.drawable.ic_pet_placeholder)
-                        .into(binding.previewImagen);
+            if (exito && fotoPendiente != null) {
+                mostrarFoto(fotoPendiente);
             }
+            fotoPendiente = null;
         });
 
-        grabarVideo = registerForActivityResult(new ActivityResultContracts.TakeVideo(), uri -> {
-            if (uri != null && archivoVideo != null) {
+        grabarVideo = registerForActivityResult(new ActivityResultContracts.CaptureVideo(), exito -> {
+            if (exito && videoPendiente != null) {
+                archivoVideo = videoPendiente;
                 mostrarVideo(archivoVideo);
             }
+            videoPendiente = null;
         });
 
         elegirFoto = registerForActivityResult(new ActivityResultContracts.PickVisualMedia(), uri -> {
@@ -184,10 +224,7 @@ public class FormularioActivity extends AppCompatActivity {
                         archivoVideo = destino;
                         mostrarVideo(destino);
                     } else {
-                        archivoFoto = destino;
-                        Glide.with(binding.previewImagen).load(destino)
-                                .placeholder(R.drawable.ic_pet_placeholder)
-                                .into(binding.previewImagen);
+                        mostrarFoto(destino);
                     }
                     binding.btnGuardar.setEnabled(true);
                     Toast.makeText(this, R.string.archivo_listo, Toast.LENGTH_SHORT).show();
@@ -199,6 +236,13 @@ public class FormularioActivity extends AppCompatActivity {
                 });
             }
         });
+    }
+
+    private void mostrarFoto(File archivo) {
+        archivoFoto = archivo;
+        Glide.with(binding.previewImagen).load(archivo)
+                .placeholder(R.drawable.ic_pet_placeholder)
+                .into(binding.previewImagen);
     }
 
     private void mostrarVideo(File archivo) {
@@ -365,7 +409,9 @@ public class FormularioActivity extends AppCompatActivity {
             controlador.crear(solicitud, new Callback<MascotaResponse>() {
                 @Override
                 public void onSuccess(MascotaResponse datos) {
-                    subirMultimedia(datos.getId(), FormularioActivity.this::finish);
+                    mascotaId = datos.getId();
+                    binding.toolbar.setTitle(R.string.formulario_editar);
+                    subirMultimedia(mascotaId, FormularioActivity.this::finish);
                 }
 
                 @Override
@@ -397,26 +443,33 @@ public class FormularioActivity extends AppCompatActivity {
             alFinalizar.run();
             return;
         }
-        binding.progressGuardar.setIndeterminate(false);
-        binding.progressGuardar.setProgress(0);
-
         if (archivoFoto != null) {
-            controlador.subirImagen(id, archivoFoto,
-                    porcentaje -> {
-                        binding.progressGuardar.setProgress(porcentaje);
-                        binding.textProgreso.setText(getString(R.string.progreso_subida, porcentaje));
-                    },
-                    new Callback<MascotaResponse>() {
-                        @Override
-                        public void onSuccess(MascotaResponse datos) {
-                            subirVideo(id, alFinalizar);
+            File foto = archivoFoto;
+            binding.textProgreso.setText(R.string.subiendo_foto);
+            tareas.execute(() -> {
+                try {
+                    String base64 = ImagenBase64.codificar(foto);
+                    principal.post(() -> {
+                        if (isFinishing() || isDestroyed()) {
+                            return;
                         }
+                        controlador.subirImagenBase64(id, base64, new Callback<MascotaResponse>() {
+                            @Override
+                            public void onSuccess(MascotaResponse datos) {
+                                archivoFoto = null;
+                                subirVideo(id, alFinalizar);
+                            }
 
-                        @Override
-                        public void onError(String mensaje) {
-                            mostrarError(mensaje);
-                        }
+                            @Override
+                            public void onError(String mensaje) {
+                                mostrarError(mensaje);
+                            }
+                        });
                     });
+                } catch (IOException error) {
+                    principal.post(() -> mostrarError(getString(R.string.error_preparar_foto)));
+                }
+            });
         } else {
             subirVideo(id, alFinalizar);
         }
@@ -427,6 +480,9 @@ public class FormularioActivity extends AppCompatActivity {
             alFinalizar.run();
             return;
         }
+        binding.progressGuardar.setIndeterminate(false);
+        binding.progressGuardar.setProgress(0);
+        binding.textProgreso.setText(getString(R.string.progreso_subida, 0));
         controlador.subirVideo(id, archivoVideo,
                 porcentaje -> {
                     binding.progressGuardar.setProgress(porcentaje);

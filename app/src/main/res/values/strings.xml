@@ -48,6 +48,13 @@
     <string name="esterilizada_si">✔ Esterilizada</string>
     <string name="esterilizada_no">✘ Sin esterilizar</string>
     <string name="btn_escuchar">Escuchar ficha</string>
+    <string name="velocidad_voz_inicial">Velocidad de lectura: 1.0×</string>
+    <string name="velocidad_voz">Velocidad de lectura: %1$.1f×</string>
+    <string name="ajustar_velocidad_voz">Ajustar velocidad de lectura</string>
+    <string name="voz_preparando">Preparando la voz en español…</string>
+    <string name="voz_espanola_no_disponible">No se pudo usar una voz en español. Revisa los idiomas del motor de síntesis de Android.</string>
+    <string name="subiendo_foto">Comprimiendo y subiendo la foto…</string>
+    <string name="error_preparar_foto">No se pudo preparar la foto. Selecciona otra imagen e inténtalo de nuevo.</string>
     <string name="btn_pausar">Pausar</string>
     <string name="btn_continuar">Continuar</string>
     <string name="btn_detener">Detener</string>

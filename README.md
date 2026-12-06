@@ -26,3 +26,14 @@ Para compilar desde Windows, ejecuta `.\gradlew.bat :app:assembleDebug`. En un d
 - `GET /api/especies`
 - `GET /api/mascotas` y `POST /api/mascotas`
 - `GET /api/mascotas/{id}`, `PUT /api/mascotas/{id}` y `DELETE /api/mascotas/{id}`
+
+## Foto, video y lectura de la ficha
+
+1. En una ficha, toca **Editar**. Usa **Tomar foto** o **Elegir foto**. Android solo solicita acceso a la cámara al usarla. El selector de fotos no necesita acceso general a la galería.
+2. Usa **Grabar video** o **Elegir video** y pulsa **Guardar**. Durante la subida del MP4 se muestra el porcentaje de avance.
+3. Comprueba la foto en el catálogo y en la ficha. En la ficha, reproduce el video con el botón del reproductor.
+4. Mueve **Velocidad de lectura** y pulsa **Escuchar ficha**. La app intenta usar español de Honduras, España o español general. Si el dispositivo carece de una voz compatible, habilita una voz en español en los ajustes de síntesis de Android.
+
+La app reduce la foto a un máximo de 1280 píxeles en el lado mayor y la comprime a JPEG con calidad 82. Envía el resultado de `Base64.encodeToString(..., Base64.NO_WRAP)` en un JSON con el campo `imagenBase64` a `PUT /api/mascotas/{id}/imagen-base64`. Para el video usa `MultipartBody.Part` en `PUT /api/mascotas/{id}/video`. Glide muestra la imagen, Media3 ExoPlayer reproduce el MP4 y `TextToSpeech.setSpeechRate` aplica la velocidad elegida.
+
+La API acepta JPEG de hasta 5 MB antes de codificar y MP4 de hasta 30 MB. La app muestra mensajes para HTTP 413 (archivo demasiado grande) y 415 (formato incompatible). Usa la copia actualizada de la API incluida en la carpeta de entrega. La ruta Base64 es adicional a las rutas de imagen y video existentes.

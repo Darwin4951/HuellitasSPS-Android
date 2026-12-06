@@ -6,6 +6,7 @@ import android.os.Bundle;
 import android.speech.tts.TextToSpeech;
 import android.view.MenuItem;
 import android.view.View;
+import android.widget.SeekBar;
 import android.widget.Toast;
 
 import androidx.activity.result.ActivityResultLauncher;
@@ -21,7 +22,6 @@ import com.example.mascotasandroid.controller.Callback;
 import com.example.mascotasandroid.controller.MascotaController;
 import com.example.mascotasandroid.databinding.ActivityDetalleBinding;
 import com.example.mascotasandroid.model.MascotaResponse;
-import com.example.mascotasandroid.util.Archivos;
 import com.example.mascotasandroid.util.Edad;
 import com.example.mascotasandroid.util.TextoVoz;
 
@@ -31,6 +31,7 @@ public class DetalleActivity extends AppCompatActivity {
 
     private static final String PREFS = "huellitas_prefs";
     private static final String CLAVE_LECTURA_AUTO = "leer_auto";
+    private static final String CLAVE_VELOCIDAD_VOZ = "velocidad_voz";
 
     private ActivityDetalleBinding binding;
     private MascotaController controlador;
@@ -39,8 +40,10 @@ public class DetalleActivity extends AppCompatActivity {
 
     private TextToSpeech voz;
     private boolean vozLista;
+    private boolean vozInicializando = true;
     private boolean vozEnPausa;
     private boolean leerAlAbrirPendiente;
+    private float velocidadVoz = 1f;
     private ExoPlayer reproductor;
     private final ActivityResultLauncher<Intent> editarMascota = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(), resultado -> {
@@ -66,6 +69,22 @@ public class DetalleActivity extends AppCompatActivity {
         binding.switchLeerAuto.setChecked(preferencias.getBoolean(CLAVE_LECTURA_AUTO, false));
         binding.switchLeerAuto.setOnCheckedChangeListener((button, activado) ->
                 preferencias.edit().putBoolean(CLAVE_LECTURA_AUTO, activado).apply());
+        binding.sliderVelocidadVoz.setProgress(preferencias.getInt(CLAVE_VELOCIDAD_VOZ, 5));
+        actualizarVelocidad(binding.sliderVelocidadVoz.getProgress());
+        binding.sliderVelocidadVoz.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            @Override
+            public void onProgressChanged(SeekBar barra, int valor, boolean usuario) {
+                actualizarVelocidad(valor);
+            }
+
+            @Override
+            public void onStartTrackingTouch(SeekBar barra) {}
+
+            @Override
+            public void onStopTrackingTouch(SeekBar barra) {
+                preferencias.edit().putInt(CLAVE_VELOCIDAD_VOZ, barra.getProgress()).apply();
+            }
+        });
 
         binding.btnEscuchar.setOnClickListener(v -> hablarFicha());
         binding.btnPausar.setOnClickListener(v -> pausarContinuar());
@@ -92,7 +111,6 @@ public class DetalleActivity extends AppCompatActivity {
             reproductor.release();
             reproductor = null;
         }
-        Archivos.limpiarTemporales(this);
         super.onDestroy();
     }
 
@@ -105,10 +123,24 @@ public class DetalleActivity extends AppCompatActivity {
         return super.onOptionsItemSelected(item);
     }
 
+    private void actualizarVelocidad(int valor) {
+        velocidadVoz = (5 + valor) / 10f;
+        binding.textVelocidadVoz.setText(getString(R.string.velocidad_voz, velocidadVoz));
+        if (vozLista) {
+            voz.setSpeechRate(velocidadVoz);
+        }
+    }
+
     private void iniciarVoz() {
-        voz = new TextToSpeech(this, estado -> {
+        voz = new TextToSpeech(this, estado -> binding.getRoot().post(() -> {
+            if (isDestroyed() || isFinishing()) {
+                return;
+            }
+            vozInicializando = false;
             if (estado != TextToSpeech.SUCCESS) {
-                vozLista = false;
+                if (leerAlAbrirPendiente) {
+                    hablarFicha();
+                }
                 return;
             }
             int resultado = voz.setLanguage(new Locale("es", "HN"));
@@ -122,11 +154,13 @@ public class DetalleActivity extends AppCompatActivity {
             }
             vozLista = (resultado != TextToSpeech.LANG_NOT_SUPPORTED
                     && resultado != TextToSpeech.LANG_MISSING_DATA);
-            if (vozLista && leerAlAbrirPendiente) {
-                leerAlAbrirPendiente = false;
+            if (vozLista) {
+                voz.setSpeechRate(velocidadVoz);
+            }
+            if (leerAlAbrirPendiente) {
                 hablarFicha();
             }
-        });
+        }));
     }
 
     private void cargarMascota(boolean lecturaAlAbrir) {
@@ -137,12 +171,8 @@ public class DetalleActivity extends AppCompatActivity {
                 binding.progressDetalle.setVisibility(View.GONE);
                 mascota = datos;
                 mostrarDatos();
-                if (lecturaAlAbrir && binding.switchLeerAuto.isChecked()) {
-                    if (vozLista) {
-                        hablarFicha();
-                    } else {
-                        leerAlAbrirPendiente = true;
-                    }
+                if (leerAlAbrirPendiente || (lecturaAlAbrir && binding.switchLeerAuto.isChecked())) {
+                    hablarFicha();
                 }
             }
 
@@ -198,20 +228,26 @@ public class DetalleActivity extends AppCompatActivity {
     }
 
     private void hablarFicha() {
-        if (voz == null) {
-            Toast.makeText(this, R.string.voz_no_disponible, Toast.LENGTH_SHORT).show();
+        if (vozInicializando) {
+            leerAlAbrirPendiente = true;
+            Toast.makeText(this, R.string.voz_preparando, Toast.LENGTH_SHORT).show();
             return;
         }
         if (!vozLista) {
-            leerAlAbrirPendiente = true;
-            Toast.makeText(this, "Preparando síntesis de voz, espere un momento...", Toast.LENGTH_SHORT).show();
+            leerAlAbrirPendiente = false;
+            Toast.makeText(this, R.string.voz_espanola_no_disponible, Toast.LENGTH_LONG).show();
             return;
         }
         if (mascota == null) {
+            leerAlAbrirPendiente = true;
             return;
         }
-        voz.speak(TextoVoz.construirFicha(this, mascota),
-                TextToSpeech.QUEUE_FLUSH, null, "ficha_" + mascotaId);
+        leerAlAbrirPendiente = false;
+        voz.setSpeechRate(velocidadVoz);
+        if (voz.speak(TextoVoz.construirFicha(this, mascota),
+                TextToSpeech.QUEUE_FLUSH, null, "ficha_" + mascotaId) == TextToSpeech.ERROR) {
+            Toast.makeText(this, R.string.voz_espanola_no_disponible, Toast.LENGTH_LONG).show();
+        }
     }
 
     private void pausarContinuar() {

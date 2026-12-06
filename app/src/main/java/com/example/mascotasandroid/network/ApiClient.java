@@ -29,7 +29,7 @@ public final class ApiClient {
 
         if (BuildConfig.DEBUG) {
             HttpLoggingInterceptor interceptador = new HttpLoggingInterceptor(message -> Log.d(TAG, message));
-            interceptador.setLevel(HttpLoggingInterceptor.Level.BODY);
+            interceptador.setLevel(HttpLoggingInterceptor.Level.BASIC);
             cliente.addInterceptor(interceptador);
         }
 

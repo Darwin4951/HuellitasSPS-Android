@@ -115,6 +115,21 @@
                 android:layout_marginTop="8dp"
                 android:text="@string/btn_escuchar" />
 
+            <TextView
+                android:id="@+id/text_velocidad_voz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:labelFor="@id/slider_velocidad_voz"
+                android:text="@string/velocidad_voz_inicial" />
+
+            <SeekBar
+                android:id="@+id/slider_velocidad_voz"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:contentDescription="@string/ajustar_velocidad_voz"
+                android:max="10"
+                android:progress="5" />
+
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

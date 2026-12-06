@@ -129,9 +129,9 @@ public class MascotaRepository {
         api.cambiarEstado(id, cuerpo).enqueue(callbackSimple(callback));
     }
 
-    public void subirImagen(int id, File archivo, ProgressCallback progreso,
-                            Callback<MascotaResponse> callback) {
-        subirArchivo(api.subirImagen(id, prepararParte(archivo, progreso)), callback);
+    public void subirImagenBase64(int id, String imagenBase64, Callback<MascotaResponse> callback) {
+        api.subirImagenBase64(id, Collections.singletonMap("imagenBase64", imagenBase64))
+                .enqueue(callbackSimple(callback));
     }
 
     public void subirVideo(int id, File archivo, ProgressCallback progreso,

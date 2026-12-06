@@ -52,9 +52,8 @@ public interface ApiService {
     @GET("especies")
     Call<List<Especie>> listarEspecies();
 
-    @Multipart
-    @PUT("mascotas/{id}/imagen")
-    Call<MascotaResponse> subirImagen(@Path("id") int id, @Part MultipartBody.Part archivo);
+    @PUT("mascotas/{id}/imagen-base64")
+    Call<MascotaResponse> subirImagenBase64(@Path("id") int id, @Body Map<String, String> body);
 
     @Multipart
     @PUT("mascotas/{id}/video")
