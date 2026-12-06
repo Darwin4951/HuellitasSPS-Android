@@ -8,6 +8,8 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.Toast;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.media3.common.MediaItem;
@@ -40,6 +42,12 @@ public class DetalleActivity extends AppCompatActivity {
     private boolean vozEnPausa;
     private boolean leerAlAbrirPendiente;
     private ExoPlayer reproductor;
+    private final ActivityResultLauncher<Intent> editarMascota = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(), resultado -> {
+                if (resultado.getResultCode() == RESULT_OK) {
+                    cargarMascota(false);
+                }
+            });
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,12 +75,12 @@ public class DetalleActivity extends AppCompatActivity {
         binding.btnEditar.setOnClickListener(v -> {
             Intent intento = new Intent(this, FormularioActivity.class);
             intento.putExtra("mascotaId", mascotaId);
-            startActivity(intento);
+            editarMascota.launch(intento);
         });
         binding.btnEliminar.setOnClickListener(v -> confirmarEliminacion());
 
         iniciarVoz();
-        cargarMascota();
+        cargarMascota(true);
     }
 
     @Override
@@ -121,7 +129,7 @@ public class DetalleActivity extends AppCompatActivity {
         });
     }
 
-    private void cargarMascota() {
+    private void cargarMascota(boolean lecturaAlAbrir) {
         binding.progressDetalle.setVisibility(View.VISIBLE);
         controlador.obtener(mascotaId, new Callback<MascotaResponse>() {
             @Override
@@ -129,7 +137,7 @@ public class DetalleActivity extends AppCompatActivity {
                 binding.progressDetalle.setVisibility(View.GONE);
                 mascota = datos;
                 mostrarDatos();
-                if (binding.switchLeerAuto.isChecked()) {
+                if (lecturaAlAbrir && binding.switchLeerAuto.isChecked()) {
                     if (vozLista) {
                         hablarFicha();
                     } else {
@@ -168,6 +176,11 @@ public class DetalleActivity extends AppCompatActivity {
                 .error(R.drawable.ic_pet_placeholder)
                 .into(binding.imageFoto);
 
+        if (reproductor != null) {
+            binding.playerVideo.setPlayer(null);
+            reproductor.release();
+            reproductor = null;
+        }
         if (mascota.getVideoUrl() != null && !mascota.getVideoUrl().trim().isEmpty()) {
             binding.playerVideo.setVisibility(View.VISIBLE);
             reproductor = new ExoPlayer.Builder(this).build();

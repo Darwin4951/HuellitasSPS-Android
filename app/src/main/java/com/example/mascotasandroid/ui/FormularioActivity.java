@@ -308,7 +308,8 @@ public class FormularioActivity extends AppCompatActivity {
     private MascotaRequest validar() {
         String nombre = binding.editNombre.getText().toString().trim();
         if (nombre.isEmpty()) {
-            Toast.makeText(this, R.string.validacion_nombre, Toast.LENGTH_SHORT).show();
+            binding.editNombre.requestFocus();
+            binding.editNombre.setError(getString(R.string.validacion_nombre));
             return null;
         }
         if (especies.isEmpty() || binding.spinnerEspecie.getSelectedItemPosition() < 0) {
@@ -377,7 +378,10 @@ public class FormularioActivity extends AppCompatActivity {
                 @Override
                 public void onSuccess(MascotaResponse datos) {
                     // No se reenvían archivos si el usuario no los cambió.
-                    subirMultimedia(mascotaId, FormularioActivity.this::finish);
+                    subirMultimedia(mascotaId, () -> {
+                        setResult(RESULT_OK);
+                        finish();
+                    });
                 }
 
                 @Override
